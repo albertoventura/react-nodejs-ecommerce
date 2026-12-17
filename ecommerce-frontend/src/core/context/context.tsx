@@ -47,7 +47,7 @@ function ContextProvider({ children }: CartProviderProps){
       ...newItem,
       amount: 1,
       total: newItem.price
-    }
+    } as CartProps
 
 
     setCart(products => [...products, data])

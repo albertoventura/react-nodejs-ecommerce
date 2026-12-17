@@ -2,8 +2,9 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import formConfig from "../../../core/constants/Config";
 import { IProduct } from "../../../core/interfaces/Product.interface"
-import { FormEvent,  useState } from "react";
+import { ChangeEvent, FormEvent,  useState } from "react";
 import { ProductService } from "../services/ProductService";
+import { ApiException } from "../../../core/services/ApiException";
 import { CurrencyInput } from 'react-currency-mask';
 import RequiredField from "../../../shared/components/form/RequiredField";
 import { ToastService } from "../../../shared/services/ToastService";
@@ -74,20 +75,17 @@ export default function ProductEdit(){
         validateCover();
 
         if(validateForm() && validateObject()){
-            let response: IProduct | ApiException;  
-            const action: string = product._id ? "update" : "create";          
-            try {
-                if(product._id){
-                    response = await ProductService.update(product);
-                }else{
-                    response = await ProductService.create(product);
-                }
-                ToastService.ShowSuccess(`Product successfully ${action}d.`);                 
-            } catch (error) {
-                ToastService.ShowError(`Erro on ${action}`)
-                console.error(`Erro on ${action}`, e);
+            const action: string = product._id ? "update" : "create";
+            const response: IProduct | ApiException = product._id
+                ? await ProductService.update(product)
+                : await ProductService.create(product);
+
+            if(response instanceof ApiException){
+                ToastService.ShowError(`Error on ${action}`);
+                console.error(`Error on ${action}`, response.message);
+                return;
             }
-            
+            ToastService.ShowSuccess(`Product successfully ${action}d.`);
             navigate(`/product/${response._id}`);
         }
     }
@@ -102,7 +100,7 @@ export default function ProductEdit(){
         });
         
     }
-    function handleImageChange(event) {
+    function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
         const selectedFile = event.target.files;
         //const selectedFile = event.target.files[0];
         const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];        
@@ -119,7 +117,7 @@ export default function ProductEdit(){
                 const reader = new FileReader();
                 reader.readAsDataURL(selectedFile[0]);
                 reader.onload = (e) => {
-                    setProduct({...product, cover: e.target.result})
+                    setProduct({...product, cover: e.target?.result as string})
                     setIsValidCover(true);
                 };
                 reader.onerror = (error) => {
@@ -184,12 +182,14 @@ export default function ProductEdit(){
                                 </label>
                                 <div className="mt-2 flex flex-row">
                                     <CurrencyInput
-                                        onChangeValue={(event, originalValue) => handleChange({name: event.target.name, value: originalValue})}                                        
+                                        onChangeValue={(_event, originalValue) => setProduct({...product, price: Number(originalValue)})}
                                         currency="USD"
-                                        id="price"
-                                        name="price" 
                                         value={product?.price}
-                                        className={(!isValidPrice ?? ("border-red-500 border "))+ " rounded-md px-3 bg-grey-lighter text-grey-darker py-1.5 font-normal text-grey-darkest border border-grey-lighter font-bold"}
+                                        InputElement={<input
+                                            id="price"
+                                            name="price"
+                                            className={(!isValidPrice ? "border-red-500 border " : "") + "rounded-md px-3 bg-grey-lighter text-grey-darker py-1.5 font-normal text-grey-darkest border border-grey-lighter font-bold"}
+                                        />}
                                     />
                                         
                                 </div>

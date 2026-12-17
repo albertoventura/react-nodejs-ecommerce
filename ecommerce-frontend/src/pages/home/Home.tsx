@@ -16,6 +16,10 @@ export default function Home(){
   useEffect(() => {
     async function getProducts(){
       const response: IProduct[] | ApiException = await ProductService.getAll();
+      if(response instanceof ApiException){
+        ToastService.ShowError(response.message);
+        return;
+      }
       setProducts(response);
     }
 

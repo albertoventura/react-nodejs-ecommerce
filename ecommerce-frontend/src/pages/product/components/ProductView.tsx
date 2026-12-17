@@ -17,6 +17,10 @@ export default function ProductView(){
   useEffect(() => {
     async function getProduct(){
         const response: IProduct | ApiException = await ProductService.getById(id!);  
+        if(response instanceof ApiException){
+          ToastService.ShowError(response.message);
+          return;
+        }
         setProduct(response);
     }
     getProduct();

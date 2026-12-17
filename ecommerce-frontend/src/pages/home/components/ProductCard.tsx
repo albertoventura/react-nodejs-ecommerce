@@ -1,11 +1,10 @@
 import { IProduct } from "../../../core/interfaces/Product.interface";
-import { Link, useNavigate } from "react-router-dom";
-import { BsCartPlus } from 'react-icons/bs';
+import { useNavigate } from "react-router-dom";
 interface ProductCardProps {
     product: IProduct,
     click: (product: IProduct) => void
 } 
-export default function ProductCard({product, click}: ProductCardProps ) {
+export default function ProductCard({product}: ProductCardProps ) {
     const navigate = useNavigate();
     function handleClick(){
         navigate(`/product/${product._id}`);
